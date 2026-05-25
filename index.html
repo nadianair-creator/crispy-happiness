@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Y6 Roman Empire Interactive Study Guide</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .flip-card {
+            background-color: transparent;
+            width: 100%;
+            height: 160px;
+            perspective: 1000px;
+        }
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+            cursor: pointer;
+        }
+        .flip-card.flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1.25rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+        }
+        .flip-card-front {
+            background-color: #fdfbf7;
+            border: 1px solid #e7e5e4;
+            color: #1c1917;
+        }
+        .flip-card-back {
+            background-color: #7c2d12; /* Rich Roman Terracotta/Red */
+            color: #fdfbf7;
+            transform: rotateY(180deg);
+        }
+        
+        body {
+            background-color: #fdfbf7; /* Crimson/Cream imperial feel */
+            color: #1c1917;
+        }
+
+        details > summary {
+            list-style: none;
+        }
+        details > summary::-webkit-details-marker {
+            display: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <nav class="bg-amber-950 text-stone-100 shadow-md sticky top-0 z-50 border-b-4 border-amber-600">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex-shrink-0 font-bold text-lg tracking-tight flex items-center gap-2">
+                    <span class="text-2xl">🏛️</span> Imperial Rome Hub
+                </div>
+                <div class="hidden md:flex space-x-1" id="nav-buttons">
+                    <button data-target="view-overview" class="nav-btn bg-amber-900 text-white px-3 py-2 rounded-md text-sm font-medium transition-colors">Overview Hub</button>
+                    <button data-target="view-characters" class="nav-btn text-stone-300 hover:bg-amber-900 hover:text-white px-3 py-2 rounded-md text-sm font-medium transition-colors">Historical Figures</button>
+                    <button data-target="view-vocab" class="nav-btn text-stone-300 hover:bg-amber-900 hover:text-white px-3 py-2 rounded-md text-sm font-medium transition-colors">Vocabulary Vault</button>
+                    <button data-target="view-writing" class="nav-btn text-stone-300 hover:bg-amber-900 hover:text-white px-3 py-2 rounded-md text-sm font-medium transition-colors">Historical Essay Coach</button>
+                    <button data-target="view-quiz" class="nav-btn text-stone-300 hover:bg-amber-900 hover:text-white px-3 py-2 rounded-md text-sm font-medium transition-colors">Revision Quiz</button>
+                </div>
+                <div class="flex items-center bg-amber-900 rounded-lg p-1 border border-amber-700">
+                    <select id="eraSelector" class="bg-amber-950 text-stone-100 text-xs font-bold rounded p-1.5 border-none focus:ring-1 focus:ring-amber-500">
+                        <option value="all">🌍 All Eras</option>
+                        <option value="republic">⚔️ The Republic</option>
+                        <option value="empire">👑 The Empire</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        
+        <div class="md:hidden flex overflow-x-auto pb-2 px-2 gap-2 border-t border-amber-900 pt-1" id="nav-buttons-mobile">
+            <button data-target="view-overview" class="nav-btn bg-amber-900 text-white px-3 py-1.5 rounded text-xs font-medium whitespace-nowrap">Overview</button>
+            <button data-target="view-characters" class="nav-btn text-stone-300 bg-amber-900/40 px-3 py-1.5 rounded text-xs font-medium whitespace-nowrap">Figures</button>
+            <button data-target="view-vocab" class="nav-btn text-stone-300 bg-amber-900/40 px-3 py-1.5 rounded text-xs font-medium whitespace-nowrap">Vocab</button>
+            <button data-target="view-writing" class="nav-btn text-stone-300 bg-amber-900/40 px-3 py-1.5 rounded text-xs font-medium whitespace-nowrap">Essay Coach</button>
+            <button data-target="view-quiz" class="nav-btn text-stone-300 bg-amber-900/40 px-3 py-1.5 rounded text-xs font-medium whitespace-nowrap">Quiz</button>
+        </div>
+    </nav>
+
+    <main class="flex-grow max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8">
+
+        <section id="view-overview" class="view-section block">
+            <div class="bg-white rounded-2xl shadow-sm border border-stone-200 p-6 md:p-8 mb-8">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-4">
+                    <div>
+                        <span class="text-xs font-bold tracking-widest text-amber-800 uppercase">Year 6 History Knowledge Organiser</span>
+                        <h1 class="text-3xl md:text-4xl font-black text-stone-900 mt-1">The Rise, Might, and Legacy of Ancient Rome</h1>
+                    </div>
+                    <div class="text-xs bg-stone-100 border border-stone-300 px-3 py-1.5 rounded text-stone-700 font-mono">
+                        Active Filter: <span id="eraStatusLabel" class="font-bold text-amber-900">All Master Materials</span>
+                    </div>
+                </div>
+                <p class="text-stone-600 max-w-4xl text-sm md:text-base leading-relaxed">
+                    Explore the transformation of Rome from a small mud-brick settlement into an unstoppable global superpower. Use the era selector tool above or jump straight into the dynamic maps, social pyramids, and testing tools built right into the sections below.
+                </p>
+            </div>
+
+            <div id="deck-republic" class="era-deck mb-8">
+                <div class="bg-amber-900 text-stone-100 p-4 rounded-t-xl flex justify-between items-center">
+                    <h2 class="font-bold text-lg flex items-center gap-2">⚔️ From Mythic Kings to The Roman Republic</h2>
+                    <span class="text-xs bg-amber-950 px-2 py-1 rounded text-stone-300 font-mono">753 BC - 27 BC</span>
+                </div>
+                <div class="bg-white border-x border-b border-stone-200 rounded-b-xl p-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="lg:col-span-2 space-y-4">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-amber-700">The Birth of SPQR</h3>
+                        <p class="text-stone-700 text-sm leading-relaxed">
+                            According to legend, Rome was founded in <strong class="text-stone-900">753 BC</strong> by Romulus after surviving abandonment alongside his twin brother Remus. Following centuries of cruel Etruscan monarchs, the Romans overthrew tyranny in <strong class="text-stone-900">509 BC</strong> to establish the <strong class="text-stone-900">Roman Republic</strong>. Power was shared among elected officials called Consuls and advice was balanced by a fierce council of elders known as the <strong class="text-stone-900">Senate</strong>. Driven by dynamic military campaigns across Carthage and Greece, the Republic expanded massively but fractured under internal corruption, paving the path for absolute personal rule.
+                        </p>
+                    </div>
+                    <div class="bg-stone-50 p-4 rounded-lg border border-stone-200 space-y-3 text-xs">
+                        <h3 class="font-bold uppercase tracking-wider text-stone-500">The Social Matrix</h3>
+                        <div class="space-y-2 text-stone-700">
+                            <div><strong class="text-stone-900 block">Patricians:</strong> High-born noble families who controlled land ownership, held legal monopolies, and inherited lifelong political seats in the Senate.</div>
+                            <div><strong class="text-stone-900 block">Plebeians:</strong> Free common citizens—including merchants, farmers, and artisans—who fought centuries-long political battles to gain basic civil representation and tribunes.</div>
+                            <div><strong class="text-stone-900 block">Slaves:</strong> Non-citizens captured during military expansions with no rights, making up the foundational manual labor force behind architectural achievements.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="deck-empire" class="era-deck mb-8">
+                <div class="bg-stone-900 text-stone-100 p-4 rounded-t-xl flex justify-between items-center">
+                    <h2 class="font-bold text-lg flex items-center gap-2">👑 The Pax Romana & Imperial Legions</h2>
+                    <span class="text-xs bg-stone-800 px-2 py-1 rounded text-stone-300 font-mono">27 BC - 476 AD</span>
+                </div>
+                <div class="bg-white border-x border-b border-stone-200 rounded-b-xl p-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="lg:col-span-2 space-y-4">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-stone-600">The Golden Imperial Age</h3>
+                        <p class="text-stone-700 text-sm leading-relaxed">
+                            Following the bloody assassination of Julius Caesar, his adopted heir <strong class="text-stone-900">Augustus</strong> consolidated unrivaled authority in 27 BC, establishing himself as Rome's absolute first true <strong class="text-stone-900">Emperor</strong>. This birthed the <strong class="text-stone-900">Pax Romana</strong>—a 200-year golden window of relative peace and booming trade stability. Legions secured frontiers stretching from rainy Britannia to scorching Mesopotamia. This unprecedented physical expansion brought immense wealth, funding monumental concrete monuments, sprawling public amphitheatres, and engineered fresh water delivery aqueducts.
+                        </p>
+                    </div>
+                    <div class="bg-stone-50 p-4 rounded-lg border border-stone-200 space-y-3 text-xs">
+                        <h3 class="font-bold uppercase tracking-wider text-stone-500">Military Might Mechanics</h3>
+                        <div class="space-y-2 text-stone-700">
+                            <div><strong class="text-stone-900 block">Professional Standing Legions:</strong> Highly disciplined full-time soldiers committed to 25-year contracts, heavily outfitted with uniform layered armor (<span class="italic">Lorica Segmentata</span>) and heavy javelins.</div>
+                            <div><strong class="text-stone-900 block">Tactical Genius:</strong> Mastered cohesive battlefield formations like the interlocking shield wall <strong class="text-stone-900">Testudo</strong> (Tortoise) to repel heavy arrow volleys.</div>
+                            <div><strong class="text-stone-900 block">Infrastructure Connectivity:</strong> Engineered over 50,000 miles of straight, paved roads to deploy reinforcement formations instantly to volatile, threatened borders.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="view-characters" class="view-section hidden">
+            <div class="mb-6">
+                <h2 class="text-2xl font-black text-stone-900 border-b border-stone-300 pb-2 flex items-center gap-2">
+                    👥 Historical Figures & Cause/Consequence Mapping
+                </h2>
+                <p class="text-stone-600 text-sm mt-2">
+                    Review dominant individuals from the Roman era. Use these analytical outlines to structure cause-and-effect connections within written history investigations.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="figures-grid">
+                </div>
+        </section>
+
+        <section id="view-vocab" class="view-section hidden">
+            <div class="mb-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-stone-300 pb-3">
+                <div>
+                    <h2 class="text-2xl font-black text-stone-900 flex items-center gap-2">
+                        📇 Latin & Historical Key Terms Vault
+                    </h2>
+                    <p class="text-stone-600 text-sm mt-1">Click any card to flip it over and reveal its historical significance.</p>
+                </div>
+                <div class="flex gap-2 bg-stone-200 p-1 rounded-lg text-xs font-bold">
+                    <button id="filter-all-vocab" class="px-3 py-1.5 rounded bg-white text-stone-900 shadow-sm">All Words</button>
+                    <button id="filter-concept" class="px-3 py-1.5 rounded text-stone-600 hover:text-stone-900">Political Concepts</button>
+                    <button id="filter-material" class="px-3 py-1.5 rounded text-stone-600 hover:text-stone-900">Military & Life</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="vocab-grid">
+                </div>
+        </section>
+
+        <section id="view-writing" class="view-section hidden">
+            <div class="mb-8">
+                <h2 class="text-2xl font-black text-stone-900 border-b border-stone-300 pb-2 flex items-center gap-2">
+                    ✍️ Interactive Point-Evidence-Explain (PEE) Essay Coach
+                </h2>
+                <p class="text-stone-600 text-sm mt-2">
+                    Learn to draft top-mark analytical arguments like a real historian. Click the strategy buttons below to isolate and unpack each building block of a model answer.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="lg:col-span-2 space-y-6">
+                    <div class="bg-white p-6 rounded-xl border border-stone-200 shadow-sm">
+                        <div class="flex justify-between items-center mb-4">
+                            <span class="text-xs font-mono uppercase bg-amber-50 px-2 py-1 rounded text-amber-800 font-bold">Active Argument Analysis Window</span>
+                            <div class="flex gap-1">
+                                <button id="btn-highlight-all" class="text-xs px-2 py-1 bg-stone-900 text-white rounded font-medium">Highlight All</button>
+                                <button id="btn-clear-all" class="text-xs px-2 py-1 bg-stone-200 text-stone-700 rounded font-medium">Clear</button>
+                            </div>
+                        </div>
+                        
+                        <div class="p-4 bg-stone-50 rounded-lg border border-stone-200 text-stone-800 font-serif leading-loose text-base md:text-lg space-y-2">
+                            <span id="span-point" class="transition-all duration-300 p-1 rounded">A major cause for the unstoppable expansion of the Roman Empire was the highly professional structure of its standing military legions.</span>
+                            <span id="span-evidence" class="transition-all duration-300 p-1 rounded">Historical records confirm that Roman legionaries were full-time career soldiers who underwent rigorous daily training, signed binding 25-year contracts, and utilized standardized tactical formations such as the protective Testudo shield-wall.</span>
+                            <span id="span-explain" class="transition-all duration-300 p-1 rounded">Consequently, this supreme level of military discipline meant Roman armies could easily defeat disorganized tribal forces, securely guard volatile border frontiers, and maintain widespread imperial stability during the Pax Romana.</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <button id="trigger-point" class="p-4 rounded-xl border border-blue-200 bg-blue-50 text-left hover:bg-blue-100 transition-colors">
+                            <div class="text-xs font-bold text-blue-800 uppercase tracking-wider mb-1">Step 1: POINT</div>
+                            <p class="text-xs text-stone-600">State a clear historical factor answering the core question directly.</p>
+                        </button>
+                        <button id="trigger-evidence" class="p-4 rounded-xl border border-emerald-200 bg-emerald-50 text-left hover:bg-emerald-100 transition-colors">
+                            <div class="text-xs font-bold text-emerald-800 uppercase tracking-wider mb-1">Step 2: EVIDENCE</div>
+                            <p class="text-xs text-stone-600">Provide verified factual data, names, specific dates, or objects.</p>
+                        </button>
+                        <button id="trigger-explain" class="p-4 rounded-xl border border-rose-200 bg-rose-50 text-left hover:bg-rose-100 transition-colors">
+                            <div class="text-xs font-bold text-rose-800 uppercase tracking-wider mb-1">Step 3: EXPLAIN</div>
+                            <p class="text-xs text-stone-600">Link back to the big picture using historical impact and reasoning words.</p>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <div class="bg-white p-5 rounded-xl border border-stone-200 shadow-sm">
+                        <h4 class="font-bold text-xs uppercase tracking-wider text-amber-800 mb-3">Analytical Connector Phrases</h4>
+                        <div class="space-y-3">
+                            <details class="group bg-stone-50 rounded border border-stone-200">
+                                <summary class="p-3 text-xs font-bold cursor-pointer flex justify-between items-center text-stone-800">
+                                    <span>⏳ Explaining Cause & Effect</span>
+                                    <span>▼</span>
+                                </summary>
+                                <div class="p-3 text-xs text-stone-600 bg-white border-t space-y-1">
+                                    <p>• <strong class="text-stone-900">"This directly resulted in..."</strong></p>
+                                    <p>• <strong class="text-stone-900">"As a critical consequence of..."</strong></p>
+                                    <p>• <strong class="text-stone-900">"This enabled the Senate to..."</strong></p>
+                                </div>
+                            </details>
+
+                            <details class="group bg-stone-50 rounded border border-stone-200">
+                                <summary class="p-3 text-xs font-bold cursor-pointer flex justify-between items-center text-stone-800">
+                                    <span>🏛️ Introducing Evidence</span>
+                                    <span>▼</span>
+                                </summary>
+                                <div class="p-3 text-xs text-stone-600 bg-white border-t space-y-1">
+                                    <p>• <em>"Archaeological evidence reveals..."</em></p>
+                                    <p>• <em>"Primary sources from the period show..."</em></p>
+                                    <p>• <em>"This is demonstrated by the construction of..."</em></p>
+                                </div>
+                            </details>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="view-quiz" class="view-section hidden">
+            <div class="bg-white rounded-2xl shadow-sm border border-stone-200 p-6 md:p-8 mb-8">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-stone-200 pb-4 mb-6">
+                    <div>
+                        <h2 class="text-2xl font-black text-stone-900 flex items-center gap-2">
+                            ⏱️ Interactive Roman History Knowledge Quiz
+                        </h2>
+                        <p class="text-stone-600 text-sm mt-1">Validate your understanding of key Roman figures, battles, legal changes, and historical terms.</p>
+                    </div>
+                    <div id="quiz-era-badge" class="text-xs font-mono px-3 py-1.5 bg-amber-50 border border-amber-200 rounded font-bold text-amber-900">
+                        All Eras Active
+                    </div>
+                </div>
+
+                <div id="quiz-setup-panel" class="bg-stone-50 border border-stone-200 p-6 rounded-xl text-center max-w-xl mx-auto space-y-4">
+                    <span class="text-4xl block">🎯</span>
+                    <h3 class="text-lg font-bold text-stone-900">Ready to test your memory limits?</h3>
+                    <p class="text-xs text-stone-600 leading-relaxed">
+                        The quiz dynamically matches the selected era filter. Swap eras in the navigation bar to focus your revision on a specific phase of Rome's timeline.
+                    </p>
+                    <button id="btn-start-quiz" class="w-full sm:w-auto px-6 py-3 bg-amber-900 hover:bg-amber-800 text-white rounded-xl font-bold text-sm shadow transition-colors">
+                        Begin History Quiz
+                    </button>
+                </div>
+
+                <div id="quiz-active-panel" class="hidden max-w-2xl mx-auto space-y-6">
+                    <div class="flex justify-between items-center text-xs font-mono bg-stone-50 border p-3 rounded-lg border-stone-200 text-stone-600">
+                        <div>Question <span id="quiz-current-num" class="font-bold text-stone-900">1</span> of <span id="quiz-total-num" class="font-bold text-stone-900">5</span></div>
+                        <div>Current Score: <span id="quiz-running-score" class="font-bold text-stone-900">0</span></div>
+                    </div>
+
+                    <div class="bg-white rounded-xl p-2">
+                        <div id="quiz-question-text" class="text-base md:text-lg font-bold text-stone-900 font-serif mb-4">
+                            Sample Question Text?
+                        </div>
+                        <div id="quiz-options-box" class="space-y-2">
+                            </div>
+                    </div>
+
+                    <div id="quiz-feedback-box" class="hidden p-4 rounded-xl border text-xs leading-relaxed">
+                        </div>
+
+                    <div class="flex justify-end pt-4 border-t border-stone-100">
+                        <button id="btn-next-question" class="hidden px-5 py-2.5 bg-stone-900 hover:bg-stone-800 text-white rounded-lg font-bold text-xs shadow transition-colors">
+                            Next Question →
+                        </button>
+                    </div>
+                </div>
+
+                <div id="quiz-results-panel" class="hidden text-center max-w-md mx-auto p-6 bg-stone-50 border border-stone-200 rounded-xl space-y-4">
+                    <span class="text-5xl block" id="quiz-results-emoji">🎉</span>
+                    <h3 class="text-xl font-black text-stone-900">Evaluation Finished!</h3>
+                    <div class="text-3xl font-black text-stone-900 py-2 border-y border-stone-200/60 font-mono">
+                        <span id="quiz-final-score">0</span> / <span id="quiz-final-total">0</span>
+                    </div>
+                    <p id="quiz-results-commentary" class="text-xs text-stone-600 leading-relaxed px-2">
+                        Excellent critical review of history tracking modules.
+                    </p>
+                    <button id="btn-reset-quiz" class="w-full px-4 py-2.5 bg-stone-200 hover:bg-stone-300 text-stone-800 rounded-lg font-bold text-xs transition-colors">
+                        Reset Evaluation Centre
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-amber-950 text-stone-400 py-6 text-center text-xs border-t border-amber-900 mt-12">
+        <p>Year 6 Historical Enquiry Framework • Interactive Canvas Application</p>
+    </footer>
+
+    <script>
+        // Core Interactive State management
+        const appState = {
+            activeView: 'view-overview',
+            activeEra: 'all', 
+            vocabFilter: 'all'  
+        };
+
+        // Complete historical figures data matrix
+        const figuresData = [
+            { id: 'romulus', era: 'republic', name: "Romulus", role: "Mythological Founder and First King of Rome", impact: "Factions track him as the original founder of the Palatine hill settlement in 753 BC after slaying his twin Remus.", actionVerb: "Establishes" },
+            { id: 'cincinnatus', era: 'republic', name: "Lucius Quinctius Cincinnatus", role: "Roman Dictator and Model Citizen", impact: "Gained total emergency wartime authority, defeated hostile invading tribes, and instantly returned to his farm life within 15 days.", actionVerb: "Exemplifies" },
+            { id: 'hannibal', era: 'republic', name: "Hannibal Barca", role: "Carthaginian Military General", impact: "Marched a massive war elephant detachment across the freezing Alps to strike directly into Italy during the Second Punic War.", actionVerb: "Challenges" },
+            { id: 'caesar', era: 'republic', name: "Julius Caesar", role: "Brilliant General and Dictator for Life", impact: "Conquered the Gallic tribes, marched across the Rubicon river, and ended centuries of Republic rule before his assassination in 44 BC.", actionVerb: "Overthrows" },
+            { id: 'augustus', era: 'empire', name: "Augustus (Octavian)", role: "First Official Emperor of Rome", impact: "Defeated Mark Antony, launched the peaceful Pax Romana era, and engineered monumental stone architecture programs.", actionVerb: "Consolidates" },
+            { id: 'boudicca', era: 'empire', name: "Queen Boudicca", role: "Celtic Leader of the Iceni Tribe", impact: "United fractured native British tribes in 60 AD to launch a fierce revolt, burning down key Roman settlements including Londinium.", actionVerb: "Resists" },
+            { id: 'hadrian', era: 'empire', name: "Emperor Hadrian", role: "Imperial Frontier Consolidation Builder", impact: "Halted endless conquest extensions to construct a massive 73-mile stone defensive wall across Northern Britain to mark boundaries.", actionVerb: "Secures" },
+            { id: 'constantine', era: 'empire', name: "Constantine the Great", role: "Christian Roman Emperor", impact: "Legalized Christian worship across the empire via the Edict of Milan and shifted the imperial capital city to Byzantium.", actionVerb: "Transforms" }
+        ];
+
+        // Core academic vocabulary list
+        const vocabularyData = [
+            { type: 'concept', word: 'Republic', def: 'A political system where power rests with elected officials and citizens rather than an absolute king.' },
+            { type: 'concept', word: 'Senate', def: 'The highly influential council of wealthy Roman elders who debated, voted, and advised state officials.' },
+            { type: 'concept', word: 'Patrician', def: 'A high-born noble citizen belonging to aristocratic families who held early monopoly over state political offices.' },
+            { type: 'concept', word: 'Plebeian', def: 'A common free Roman citizen (such as working-class artisans or small-scale crop farmers).' },
+            { type: 'concept', word: 'Pax Romana', def: 'A golden 200-year window of comparative internal peace, economic trade stability, and safety across Roman lands.' },
+            { type: 'concept', word: 'Dictator', def: 'An official granted total, absolute state control during severe military emergencies for a strict six-month window.' },
+            { type: 'material', word: 'Aqueduct', def: 'A brilliant stone bridge channel engineered to continuously transport clean water from distant springs into cities using gravity.' },
+            { type: 'material', word: 'Testudo', def: 'The dynamic protective shield-wall formation used by disciplined legions to completely deflect enemy arrow fire.' },
+            { type: 'material', word: 'Gladius', def: 'The short, lightweight steel stabbing sword preferred by frontline legionary units in close-quarters combat.' },
+            { type: 'material', word: 'Century', def: 'A basic structural army detachment block consisting of 80 disciplined professional legionary troops led by a Centurion.' },
+            { type: 'material', word: 'Veto', def: 'The power held by Tribunes to instantly cancel or reject unfair laws passed down by governing magistrates.' },
+            { type: 'material', word: 'Forum', def: 'The vibrant open-air public marketplace square where political speeches, temple rituals, and open legal trials occurred.' }
+        ];
+
+        // Structured quiz question pool
+        const quizPool = [
+            { era: 'republic', q: "In which year does mythic history track the founding of Rome by Romulus?", o: ["509 BC", "753 BC", "27 BC", "476 AD"], a: 1, e: "753 BC is the traditional mythic date for Romulus establishing Rome on the Palatine Hill." },
+            { era: 'republic', q: "Which governing council of wealthy Roman elders advised consuls and held control over treasury funds?", o: ["The Assembly", "The Tribunes", "The Senate", "The Emperor"], a: 2, e: "The Senate was the powerful council of wealthy nobles that guided Rome throughout the Republic's life." },
+            { era: 'republic', q: "What Carthaginian general famously crossed the Alps using war elephants during the Punic Wars?", o: ["Julius Caesar", "Hannibal Barca", "Cincinnatus", "Mark Antony"], a: 1, e: "Hannibal surprised Rome by leading his Carthaginian army through the snowy Alps during the Second Punic War." },
+            { era: 'empire', q: "Who became the first official absolute Emperor of Rome in 27 BC?", o: ["Julius Caesar", "Nero", "Augustus", "Constantine"], a: 2, e: "Octavian took the name Augustus in 27 BC, ending the old Republic to rule as Rome's first true emperor." },
+            { era: 'empire', q: "Which fierce tribal queen led a major British rebellion that burned down Roman Londinium?", o: ["Queen Cleopatra", "Queen Boudicca", "Zenobia", "Cartimandua"], a: 1, e: "Boudicca, Queen of the Iceni tribe, led a major uprising against Roman rule in 60 AD." },
+            { era: 'empire', q: "What was the primary structural function of Rome's engineered aqueduct channels?", o: ["To provide high-speed troop movement roads", "To transport clean freshwater into major cities using gravity", "To keep out invading northern Caledonian forces", "To drain water out of flooded lead mines"], a: 1, e: "Aqueducts were monumental water bridges built to keep crowded Roman cities supplied with clean water using gravity." },
+            { era: 'all', q: "What does the interlocking military shield formation called 'Testudo' translate to?", o: ["The Eagle", "The Tortoise", "The Iron Wall", "The Scorpion Strike"], a: 1, e: "Testudo translates to 'Tortoise' because soldiers locked their shields together overhead to create a shell that blocked arrows." },
+            { era: 'all', q: "In the essay-writing framework, what should you include inside your EVIDENCE step?", o: ["A broad, general opinion statement", "Factual data, precise names, clear dates, or specific artifacts", "A closing summary sentence connecting to modern times", "A dictionary definition of a transition term"], a: 1, e: "Historical evidence requires hard facts, verified names, specific dates, or clear archaeological artifacts to support a point." }
+        ];
+
+        const quizState = {
+            filteredQuestions: [],
+            currentIndex: 0,
+            score: 0,
+            hasAnswered: false
+        };
+
+        // Navigation Controller logic
+        function initNavigation() {
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    appState.activeView = e.target.getAttribute('data-target');
+                    updateUI();
+                });
+            });
+
+            document.getElementById('eraSelector').addEventListener('change', (e) => {
+                appState.activeText = e.target.value; // Map selector value to global filter state
+                appState.activeEra = e.target.value;
+                updateUI();
+                resetQuizTrack(); 
+            });
+        }
+
+        // Master UI renderer
+        function updateUI() {
+            document.querySelectorAll('.view-section').forEach(sec => {
+                if (sec.id === appState.activeView) {
+                    sec.classList.remove('hidden');
+                } else {
+                    sec.classList.add('hidden');
+                }
+            });
+
+            // Handle desktop button active styling toggling
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.getAttribute('data-target') === appState.activeView) {
+                    btn.classList.remove('text-stone-300', 'bg-amber-900/40');
+                    btn.classList.add('text-white', 'bg-amber-900');
+                } else {
+                    btn.classList.add('text-stone-300');
+                    btn.classList.remove('text-white', 'bg-amber-900');
+                    if (btn.parentElement.id === 'nav-buttons-mobile') {
+                        btn.classList.add('bg-amber-900/40');
+                    }
+                }
+            });
+
+            const republicDeck = document.getElementById('deck-republic');
+            const empireDeck = document.getElementById('deck-empire');
+            const statusLabel = document.getElementById('eraStatusLabel');
+            const quizBadge = document.getElementById('quiz-era-badge');
+
+            if (appState.activeEra === 'all') {
+                if(republicDeck) republicDeck.style.display = 'block';
+                if(empireDeck) empireDeck.style.display = 'block';
+                statusLabel.innerText = "All Master Materials";
+                if(quizBadge) quizBadge.innerText = "🌍 All Eras Active";
+            } else if (appState.activeEra === 'republic') {
+                if(republicDeck) republicDeck.style.display = 'block';
+                if(empireDeck) empireDeck.style.display = 'none';
+                statusLabel.innerText = "The Roman Republic Filter";
+                if(quizBadge) quizBadge.innerText = "⚔️ Pool: The Republic";
+            } else {
+                if(republicDeck) republicDeck.style.display = 'none';
+                if(empireDeck) empireDeck.style.display = 'block';
+                statusLabel.innerText = "The Imperial Empire Filter";
+                if(quizBadge) quizBadge.innerText = "👑 Pool: The Empire";
+            }
+
+            renderFigures();
+            renderVocab();
+        }
+
+        // Render Historical Figure list panels
+        function renderFigures() {
+            const grid = document.getElementById('figures-grid');
+            grid.innerHTML = '';
+
+            const filtered = figuresData.filter(f => appState.activeEra === 'all' || f.era === appState.activeEra);
+
+            filtered.forEach(f => {
+                const borderAccent = f.era === 'republic' ? 'border-amber-200 bg-white' : 'border-stone-300 bg-stone-50/50';
+                const tagColor = f.era === 'republic' ? 'bg-amber-200 text-amber-900' : 'bg-stone-800 text-stone-100';
+                const labelText = f.era === 'republic' ? 'The Republic' : "The Empire";
+
+                const card = document.createElement('div');
+                card.className = `p-5 rounded-xl border ${borderAccent} shadow-sm space-y-3`;
+                card.innerHTML = `
+                    <div class="flex justify-between items-start gap-2">
+                        <div>
+                            <h3 class="font-black text-stone-900 text-lg">${f.name}</h3>
+                            <span class="text-xs text-amber-800 font-medium italic">${f.role}</span>
+                        </div>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded font-mono ${tagColor}">${labelText}</span>
+                    </div>
+                    <p class="text-stone-600 text-xs leading-relaxed">${f.impact}</p>
+                    <div class="pt-2 border-t border-stone-200/60">
+                        <span class="text-[10px] font-bold tracking-wider uppercase text-stone-400 block mb-1">Analytical Argument Blueprint:</span>
+                        <div class="p-2 bg-white rounded border border-stone-200 text-xs font-serif leading-relaxed text-stone-800">
+                            Historians evaluate how ${f.name} <span class="font-bold underline text-amber-900">${f.actionVerb.toLowerCase()}</span> systemic control, which directly caused long-term societal transformations.
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Render Vocabulary Interactive Flashcards
+        function renderVocab() {
+            const grid = document.getElementById('vocab-grid');
+            grid.innerHTML = '';
+
+            const filtered = vocabularyData.filter(v => appState.vocabFilter === 'all' || v.type === appState.vocabFilter);
+
+            filtered.forEach(v => {
+                const typeLabel = v.type === 'concept' ? 'Political System' : 'Military & Architecture';
+                const typeClass = v.type === 'concept' ? 'bg-amber-100 text-amber-900' : 'bg-stone-800 text-stone-100';
+
+                const card = document.createElement('div');
+                card.className = 'flip-card';
+                card.innerHTML = `
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front">
+                            <span class="text-[9px] font-bold px-2 py-0.5 rounded uppercase font-mono tracking-wider mb-2 ${typeClass}">${typeLabel}</span>
+                            <h4 class="text-sm font-black text-stone-900">${v.word}</h4>
+                            <span class="text-[10px] text-stone-400 mt-4 font-mono">Click to reveal</span>
+                        </div>
+                        <div class="flip-card-back">
+                            <span class="text-[9px] font-mono tracking-wider opacity-60 uppercase mb-2">Factual Meaning</span>
+                            <p class="text-xs leading-relaxed px-1">${v.def}</p>
+                        </div>
+                    </div>
+                `;
+                card.addEventListener('click', () => {
+                    card.classList.toggle('flipped');
+                });
+                grid.appendChild(card);
+            });
+        }
+
+        // Initialize Vocabulary category filters
+        function initVocabFilters() {
+            const btnAll = document.getElementById('filter-all-vocab');
+            const btnConcept = document.getElementById('filter-concept');
+            const btnMaterial = document.getElementById('filter-material');
+
+            const resetButtons = () => {
+                [btnAll, btnConcept, btnMaterial].forEach(b => {
+                    b.classList.remove('bg-white', 'text-stone-900', 'shadow-sm');
+                    b.classList.add('text-stone-600', 'hover:text-stone-900');
+                });
+            };
+
+            btnAll.addEventListener('click', () => {
+                resetButtons();
+                btnAll.classList.add('bg-white', 'text-stone-900', 'shadow-sm');
+                appState.vocabFilter = 'all';
+                renderVocab();
+            });
+
+            btnConcept.addEventListener('click', () => {
+                resetButtons();
+                btnConcept.classList.add('bg-white', 'text-stone-900', 'shadow-sm');
+                appState.vocabFilter = 'concept';
+                renderVocab();
+            });
+
+            btnMaterial.addEventListener('click', () => {
+                resetButtons();
+                btnMaterial.classList.add('bg-white', 'text-stone-900', 'shadow-sm');
+                appState.vocabFilter = 'material';
+                renderVocab();
+            });
+        }
+
+        // Initialize Point Evidence Explain interactive highlighting engine
+        function initParagraphCoach() {
+            const sPoint = document.getElementById('span-point');
+            const sEvidence = document.getElementById('span-evidence');
+            const sExplain = document.getElementById('span-explain');
+
+            const clearAll = () => {
+                [sPoint, sEvidence, sExplain].forEach(s => {
+                    s.className = 'transition-all duration-300 p-1 rounded bg-transparent text-stone-800 opacity-40';
+                });
+            };
+
+            document.getElementById('trigger-point').addEventListener('click', () => {
+                clearAll();
+                sPoint.className = 'transition-all duration-300 p-1 rounded bg-blue-100 text-blue-900 font-bold scale-[1.01] shadow-sm opacity-100';
+            });
+
+            document.getElementById('trigger-evidence').addEventListener('click', () => {
+                clearAll();
+                sEvidence.className = 'transition-all duration-300 p-1 rounded bg-emerald-100 text-emerald-900 font-bold opacity-100 block';
+            });
+
+            document.getElementById('trigger-explain').addEventListener('click', () => {
+                clearAll();
+                sExplain.className = 'transition-all duration-300 p-1 rounded bg-rose-100 text-rose-900 font-bold scale-[1.01] shadow-sm opacity-100';
+            });
+
+            document.getElementById('btn-highlight-all').addEventListener('click', () => {
+                sPoint.className = 'transition-all duration-300 p-1 rounded bg-blue-50 text-stone-900 opacity-100';
+                sEvidence.className = 'transition-all duration-300 p-1 rounded bg-emerald-50 text-stone-900 opacity-100';
+                sExplain.className = 'transition-all duration-300 p-1 rounded bg-rose-50 text-stone-900 opacity-100';
+            });
+
+            document.getElementById('btn-clear-all').addEventListener('click', () => {
+                [sPoint, sEvidence, sExplain].forEach(s => {
+                    s.className = 'transition-all duration-300 p-1 rounded bg-transparent text-stone-800 opacity-100';
+                });
+            });
+        }
+
+        // Helper tracker to fall back to launcher panel
+        function resetQuizTrack() {
+            document.getElementById('quiz-setup-panel').classList.remove('hidden');
+            document.getElementById('quiz-active-panel').classList.add('hidden');
+            document.getElementById('quiz-results-panel').classList.add('hidden');
+        }
+
+        // Main Core Interactive Quiz Implementation Module
+        function initQuizEngine() {
+            const setupPanel = document.getElementById('quiz-setup-panel');
+            const activePanel = document.getElementById('quiz-active-panel');
+            const resultsPanel = document.getElementById('quiz-results-panel');
+            
+            const qText = document.getElementById('quiz-question-text');
+            const optionsBox = document.getElementById('quiz-options-box');
+            const feedbackBox = document.getElementById('quiz-feedback-box');
+            
+            const currentNumSpan = document.getElementById('quiz-current-num');
+            const totalNumSpan = document.getElementById('quiz-total-num');
+            const scoreSpan = document.getElementById('quiz-running-score');
+            
+            const btnStart = document.getElementById('btn-start-quiz');
+            const btnNext = document.getElementById('btn-next-question');
+            const btnReset = document.getElementById('btn-reset-quiz');
+
+            btnStart.addEventListener('click', () => {
+                // Filter questions based on the selected historical era
+                quizState.filteredQuestions = quizPool.filter(q => appState.activeEra === 'all' || q.era === 'all' || q.era === appState.activeEra);
+                
+                quizState.currentIndex = 0;
+                quizState.score = 0;
+                
+                setupPanel.classList.add('hidden');
+                activePanel.classList.remove('hidden');
+                resultsPanel.classList.add('hidden');
+                
+                loadQuizQuestion();
+            });
+
+            function loadQuizQuestion() {
+                quizState.hasAnswered = false;
+                feedbackBox.classList.add('hidden');
+                btnNext.classList.add('hidden');
+                
+                const currentQ = quizState.filteredQuestions[quizState.currentIndex];
+                
+                currentNumSpan.innerText = quizState.currentIndex + 1;
+                totalNumSpan.innerText = quizState.filteredQuestions.length;
+                scoreSpan.innerText = quizState.score;
+                
+                qText.innerText = currentQ.q;
+                optionsBox.innerHTML = '';
+                
+                currentQ.o.forEach((opt, idx) => {
+                    const btn = document.createElement('button');
+                    btn.className = "w-full text-left p-3 border border-stone-200 rounded-xl text-xs font-medium hover:bg-stone-50 transition-colors bg-stone-50/40 text-stone-800 focus:outline-none";
+                    btn.innerText = opt;
+                    btn.addEventListener('click', () => handleOptionClick(idx, btn));
+                    optionsBox.appendChild(btn);
+                });
+            }
+
+            function handleOptionClick(selectedIdx, clickedButton) {
+                if (quizState.hasAnswered) return;
+                quizState.hasAnswered = true;
+                
+                const currentQ = quizState.filteredQuestions[quizState.currentIndex];
+                const allButtons = optionsBox.querySelectorAll('button');
+                
+                if (selectedIdx === currentQ.a) {
+                    quizState.score++;
+                    scoreSpan.innerText = quizState.score;
+                    clickedButton.className = "w-full text-left p-3 border border-emerald-300 bg-emerald-50 text-emerald-900 rounded-xl text-xs font-bold focus:outline-none";
+                    
+                    feedbackBox.className = "p-4 rounded-xl border bg-emerald-50 border-emerald-200 text-xs leading-relaxed text-emerald-900";
+                    feedbackBox.innerHTML = `<strong>Correct!</strong> ${currentQ.e}`;
+                } else {
+                    clickedButton.className = "w-full text-left p-3 border border-rose-300 bg-rose-50 text-rose-900 rounded-xl text-xs font-bold focus:outline-none";
+                    allButtons[currentQ.a].className = "w-full text-left p-3 border border-emerald-300 bg-emerald-50 text-emerald-900 rounded-xl text-xs font-bold focus:outline-none";
+                    
+                    feedbackBox.className = "p-4 rounded-xl border bg-rose-50 border-rose-200 text-xs leading-relaxed text-rose-900";
+                    feedbackBox.innerHTML = `<strong>Incorrect.</strong> ${currentQ.e}`;
+                }
+                
+                feedbackBox.classList.remove('hidden');
+                btnNext.classList.remove('hidden');
+                
+                if (quizState.currentIndex === quizState.filteredQuestions.length - 1) {
+                    btnNext.innerText = "Finish Attempt";
+                } else {
+                    btnNext.innerText = "Next Question →";
+                }
+            }
+
+            btnNext.addEventListener('click', () => {
+                if (quizState.currentIndex < quizState.filteredQuestions.length - 1) {
+                    quizState.currentIndex++;
+                    loadQuizQuestion();
+                } else {
+                    activePanel.classList.add('hidden');
+                    resultsPanel.classList.remove('hidden');
+                    
+                    document.getElementById('quiz-final-score').innerText = quizState.score;
+                    document.getElementById('quiz-final-total').innerText = quizState.filteredQuestions.length;
+                    
+                    const ratio = quizState.score / quizState.filteredQuestions.length;
+                    const comm = document.getElementById('quiz-results-commentary');
+                    const emoji = document.getElementById('quiz-results-emoji');
+                    
+                    if (ratio === 1) {
+                        emoji.innerText = "🏆";
+                        comm.innerText = "Incredible historical mastery! You have perfect command over Roman political changes, figures, and technical terms.";
+                    } else if (ratio >= 0.7) {
+                        emoji.innerText = "🌟";
+                        comm.innerText = "Great performance! Your technical foundation is firm. Look over your minor mistakes to secure top analytical marks.";
+                    } else {
+                        emoji.innerText = "📚";
+                        comm.innerText = "A steady start. Re-visit the Historical Figures tab and testing cards to strengthen your factual memory recall.";
+                    }
+                }
+            });
+
+            btnReset.addEventListener('click', () => {
+                resetQuizTrack();
+            });
+        }
+
+        // Bootstrap on DOM load completion
+        document.addEventListener('DOMContentLoaded', () => {
+            initNavigation();
+            initVocabFilters();
+            initParagraphCoach();
+            initQuizEngine();
+            updateUI();
+        });
+    </script>
+</body>
+</html>
